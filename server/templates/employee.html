@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+            margin-bottom: 2rem;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .webcam-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+        }
+        .webcam-video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+        .webcam-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-active { background-color: #28a745; }
+        .status-inactive { background-color: #dc3545; }
+        .attendance-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .profile-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .hidden { display: none; }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container">
+            <!-- Login Form -->
+            <div id="loginSection" class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h3><i class="fas fa-sign-in-alt me-2"></i>Employee Login</h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label for="employeeId" class="form-label">Employee ID</label>
+                                    <input type="text" class="form-control" id="employeeId" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="text-center">
+                                <p class="mb-0">Don't have an account?</p>
+                                <button class="btn btn-link" onclick="showRegistration()">Register Here</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div id="registrationSection" class="hidden">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header text-center">
+                                <h3><i class="fas fa-user-plus me-2"></i>Employee Registration</h3>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="registrationForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="regName" class="form-label">Full Name</label>
+                                                <input type="text" class="form-control" id="regName" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="regEmail" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="regEmail" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="regContact" class="form-label">Contact No</label>
+                                                <input type="tel" class="form-control" id="regContact" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="regPassword" class="form-label">Password</label>
+                                                <input type="password" class="form-control" id="regPassword" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Face Registration</label>
+                                        <div class="webcam-container">
+                                            <video id="regWebcam" class="webcam-video" autoplay></video>
+                                            <div class="webcam-overlay">
+                                                <span id="regStatus">Initializing...</span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Please position your face in the camera view. Face will be captured automatically.</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="fas fa-user-plus me-2"></i>Register Employee
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="text-center">
+                                    <button class="btn btn-link" onclick="showLogin()">Back to Login</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Dashboard -->
+            <div id="dashboardSection" class="hidden">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2><i class="fas fa-tachometer-alt me-2"></i>Employee Dashboard</h2>
+                            <div>
+                                <span class="me-3">Welcome, <strong id="employeeName"></strong></span>
+                                <button class="btn btn-outline-danger" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Profile Card -->
+                    <div class="col-md-4">
+                        <div class="profile-card">
+                            <h5><i class="fas fa-user me-2"></i>Profile Information</h5>
+                            <div id="profileInfo">
+                                <p><strong>Employee ID:</strong> <span id="profileEmployeeId"></span></p>
+                                <p><strong>Name:</strong> <span id="profileName"></span></p>
+                                <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+                                <p><strong>Contact No:</strong> <span id="profileContact"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Card -->
+                    <div class="col-md-8">
+                        <div class="attendance-card">
+                            <h5><i class="fas fa-clock me-2"></i>Today's Attendance</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <button id="checkInBtn" class="btn btn-success w-100" onclick="checkIn()">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Check In
+                                        </button>
+                                        <small class="text-white-50">Check In Time: <span id="checkInTime">-</span></small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <button id="checkOutBtn" class="btn btn-danger w-100" onclick="checkOut()" disabled>
+                                            <i class="fas fa-sign-out-alt me-2"></i>Check Out
+                                        </button>
+                                        <small class="text-white-50">Check Out Time: <span id="checkOutTime">-</span></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Live Webcam -->
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-camera me-2"></i>Live Face Recognition</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="webcam-container">
+                                    <video id="dashboardWebcam" class="webcam-video" autoplay></video>
+                                    <div class="webcam-overlay">
+                                        <span class="status-indicator" id="recognitionStatus"></span>
+                                        <span id="recognitionText">Initializing...</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Face recognition runs automatically every 15 seconds</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance History -->
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-history me-2"></i>Recent Attendance</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="attendanceHistory">
+                                    <p class="text-muted">Loading attendance history...</p>
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Total Working Hours: <span id="totalHours" class="text-primary">0</span></h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStream = null;
+        let recognitionInterval = null;
+        let regCaptureInterval = null;
+        let lastCapturedImage = null;
+        let isRecognizing = false;
+
+        // Show/hide sections
+        function showLogin() {
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('registrationSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            stopWebcam();
+        }
+
+        function showRegistration() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registrationSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            startRegistrationWebcam();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registrationSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            loadEmployeeData();
+            startDashboardWebcam();
+        }
+
+        // Webcam functions
+        async function startRegistrationWebcam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('regWebcam');
+                video.srcObject = stream;
+                currentStream = stream;
+                await video.play();
+
+                document.getElementById('regStatus').textContent = 'Camera Active - capturing automatically...';
+                document.getElementById('regStatus').style.color = '#28a745';
+
+                // Auto-capture a frame every 2 seconds while on registration screen
+                if (regCaptureInterval) {
+                    clearInterval(regCaptureInterval);
+                }
+                const startAutoCapture = () => {
+                    if (regCaptureInterval) return;
+                    regCaptureInterval = setInterval(async () => {
+                        if (!video) return;
+                        if (video.videoWidth > 0 && video.videoHeight > 0) {
+                            const frame = captureImage(video);
+                            if (frame) {
+                                try {
+                                    // Validate face presence with backend
+                                    const res = await fetch('/api/validate-face', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ face_image: frame })
+                                    });
+                                    const result = await res.json();
+                                    if (result && result.success && result.detected) {
+                                        lastCapturedImage = frame;
+                                        const statusEl = document.getElementById('regStatus');
+                                        if (statusEl) {
+                                            statusEl.textContent = 'Face captured automatically - camera turned off';
+                                            statusEl.style.color = '#28a745';
+                                        }
+                                        stopRegistrationCamera();
+                                    } else {
+                                        const statusEl = document.getElementById('regStatus');
+                                        if (statusEl) {
+                                            statusEl.textContent = 'No face detected, aligning...';
+                                            statusEl.style.color = '#ffc107';
+                                        }
+                                    }
+                                } catch (e) {
+                                    console.warn('Face validation error:', e);
+                                }
+                            }
+                        }
+                    }, 2000);
+                };
+
+                if (video.readyState >= 2) {
+                    startAutoCapture();
+                } else {
+                    video.onloadedmetadata = () => startAutoCapture();
+                    // Fallback in case onloadedmetadata doesn't fire promptly
+                    setTimeout(startAutoCapture, 1000);
+                }
+            } catch (error) {
+                console.error('Error accessing webcam:', error);
+                document.getElementById('regStatus').textContent = 'Camera Error';
+                document.getElementById('regStatus').style.color = '#dc3545';
+            }
+        }
+
+        async function startDashboardWebcam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('dashboardWebcam');
+                video.srcObject = stream;
+                currentStream = stream;
+                
+                document.getElementById('recognitionText').textContent = 'Camera Active';
+                document.getElementById('recognitionStatus').className = 'status-indicator status-active';
+                
+                // Start face recognition every 15 seconds
+                recognitionInterval = setInterval(performFaceRecognition, 15000);
+            } catch (error) {
+                console.error('Error accessing webcam:', error);
+                document.getElementById('recognitionText').textContent = 'Camera Error';
+                document.getElementById('recognitionStatus').className = 'status-indicator status-inactive';
+            }
+        }
+
+        function stopWebcam() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            if (regCaptureInterval) {
+                clearInterval(regCaptureInterval);
+                regCaptureInterval = null;
+            }
+            lastCapturedImage = null;
+            if (recognitionInterval) {
+                clearInterval(recognitionInterval);
+                recognitionInterval = null;
+            }
+        }
+
+        // Stop just the registration camera but keep the last captured image
+        function stopRegistrationCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            if (regCaptureInterval) {
+                clearInterval(regCaptureInterval);
+                regCaptureInterval = null;
+            }
+            // keep lastCapturedImage for submission
+        }
+
+        // Capture image from video
+        function captureImage(videoElement) {
+            if (!videoElement || videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
+                return null;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoElement, 0, 0);
+            return canvas.toDataURL('image/jpeg');
+        }
+
+        // Face recognition
+        async function performFaceRecognition() {
+            if (isRecognizing) return;
+            
+            const video = document.getElementById('dashboardWebcam');
+            if (!video || !video.videoWidth) return;
+            
+            isRecognizing = true;
+            document.getElementById('recognitionText').textContent = 'Recognizing...';
+            document.getElementById('recognitionStatus').className = 'status-indicator status-inactive';
+            
+            try {
+                const imageData = captureImage(video);
+                const response = await fetch('/api/attendance/check-in', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ face_image: imageData })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('recognitionText').textContent = 'Face Recognized';
+                    document.getElementById('recognitionStatus').className = 'status-indicator status-active';
+                    // Update attendance status
+                    loadEmployeeData();
+                } else {
+                    document.getElementById('recognitionText').textContent = 'Face Not Recognized';
+                    document.getElementById('recognitionStatus').className = 'status-indicator status-inactive';
+                }
+            } catch (error) {
+                console.error('Face recognition error:', error);
+                document.getElementById('recognitionText').textContent = 'Recognition Error';
+                document.getElementById('recognitionStatus').className = 'status-indicator status-inactive';
+            }
+            
+            isRecognizing = false;
+        }
+
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const employeeId = document.getElementById('employeeId').value;
+            const password = document.getElementById('password').value;
+            let latitude = null, longitude = null;
+            const locationSpanId = 'loginLocation';
+            try {
+                const pos = await new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) return resolve(null);
+                    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 5000 });
+                });
+                if (pos && pos.coords) {
+                    latitude = pos.coords.latitude;
+                    longitude = pos.coords.longitude;
+                }
+            } catch (err) {
+                console.warn('Geolocation error on login:', err);
+            }
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ employee_id: employeeId, password: password, latitude, longitude })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Show live location and distance info if available
+                    if (latitude && longitude) {
+                        alert(`Login location:\nLat: ${latitude.toFixed(6)}, Lng: ${longitude.toFixed(6)}\nDistance to office: ${(result.distance_meters || 0).toFixed(0)} m`);
+                    }
+                    showDashboard();
+                } else {
+                    alert('Login failed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            }
+        });
+
+        // Registration form
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const contactNo = document.getElementById('regContact').value;
+            const regPassword = document.getElementById('regPassword').value;
+            
+            // Get current location
+            let latitude = null, longitude = null;
+            if (navigator.geolocation) {
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject);
+                    });
+                    latitude = position.coords.latitude;
+                    longitude = position.coords.longitude;
+                } catch (error) {
+                    console.error('Geolocation error:', error);
+                }
+            }
+            
+            // Use last auto-captured face image; fallback to immediate capture
+            const video = document.getElementById('regWebcam');
+            const faceImage = lastCapturedImage || captureImage(video);
+            if (!faceImage) {
+                alert('Camera is initializing. Please wait a moment in front of the camera.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        contact_no: contactNo,
+                        password: regPassword,
+                        face_image: faceImage,
+                        latitude: latitude,
+                        longitude: longitude
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Prefill login form
+                    const empId = result.employee_id;
+                    document.getElementById('employeeId').value = empId;
+                    document.getElementById('password').value = regPassword;
+
+                    // Attempt auto-login immediately
+                    try {
+                        const loginRes = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ employee_id: empId, password: regPassword })
+                        });
+                        const loginResult = await loginRes.json();
+                        if (loginResult.success) {
+                            showDashboard();
+                            return;
+                        }
+                    } catch (e) {
+                        console.warn('Auto-login failed, falling back to manual login');
+                    }
+
+                    alert(`Registration successful!\nEmployee ID: ${result.employee_id}\n\nPlease use your chosen password to login.`);
+                    showLogin();
+                } else {
+                    alert('Registration failed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        });
+
+        // Load employee data
+        async function loadEmployeeData() {
+            try {
+                // Load profile
+                const profileResponse = await fetch('/api/employee/profile');
+                const profileResult = await profileResponse.json();
+                
+                if (profileResult.success) {
+                    const emp = profileResult.employee;
+                    document.getElementById('employeeName').textContent = emp.name;
+                    document.getElementById('profileEmployeeId').textContent = emp.employee_id;
+                    document.getElementById('profileName').textContent = emp.name;
+                    document.getElementById('profileEmail').textContent = emp.email;
+                    const contactElem = document.getElementById('profileContact');
+                    if (contactElem) contactElem.textContent = emp.contact_no || '-';
+                }
+                
+                // Load attendance
+                const attendanceResponse = await fetch('/api/employee/attendance');
+                const attendanceResult = await attendanceResponse.json();
+                
+                if (attendanceResult.success) {
+                    document.getElementById('totalHours').textContent = attendanceResult.total_hours;
+                    
+                    // Display attendance history
+                    const historyDiv = document.getElementById('attendanceHistory');
+                    if (attendanceResult.attendance_records.length > 0) {
+                        let historyHtml = '';
+                        attendanceResult.attendance_records.forEach(record => {
+                            const date = new Date(record.date).toLocaleDateString();
+                            const checkIn = record.check_in ? new Date(record.check_in).toLocaleTimeString() : '-';
+                            const checkOut = record.check_out ? new Date(record.check_out).toLocaleTimeString() : '-';
+                            
+                            historyHtml += `
+                                <div class="border-bottom pb-2 mb-2">
+                                    <strong>${date}</strong><br>
+                                    <small>Check In: ${checkIn} | Check Out: ${checkOut}</small>
+                                </div>
+                            `;
+                        });
+                        historyDiv.innerHTML = historyHtml;
+                    } else {
+                        historyDiv.innerHTML = '<p class="text-muted">No attendance records found.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading employee data:', error);
+            }
+        }
+
+        // Check in/out functions
+        async function checkIn() {
+            try {
+                const video = document.getElementById('dashboardWebcam');
+                const imageData = captureImage(video);
+                
+                const response = await fetch('/api/attendance/check-in', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ face_image: imageData })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('checkInBtn').disabled = true;
+                    document.getElementById('checkOutBtn').disabled = false;
+                    document.getElementById('checkInTime').textContent = new Date(result.check_in_time).toLocaleTimeString();
+                    loadEmployeeData();
+                } else {
+                    alert('Check-in failed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Check-in error:', error);
+                alert('Check-in failed. Please try again.');
+            }
+        }
+
+        async function checkOut() {
+            try {
+                const response = await fetch('/api/attendance/check-out', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('checkInBtn').disabled = false;
+                    document.getElementById('checkOutBtn').disabled = true;
+                    document.getElementById('checkOutTime').textContent = new Date(result.check_out_time).toLocaleTimeString();
+                    loadEmployeeData();
+                } else {
+                    alert('Check-out failed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Check-out error:', error);
+                alert('Check-out failed. Please try again.');
+            }
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                stopWebcam();
+                showLogin();
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showLogin();
+        });
+    </script>
+</body>
+</html>
