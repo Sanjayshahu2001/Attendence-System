@@ -141,6 +141,10 @@
                             <div class="text-center">
                                 <p class="mb-0">Don't have an account?</p>
                                 <button class="btn btn-link" onclick="showRegistration()">Register Here</button>
+                                <hr>
+                                <a href="index.html" class="btn btn-outline-secondary">
+                                    <i class="fas fa-home me-2"></i>Back to Home
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -545,7 +549,8 @@
                     if (latitude && longitude) {
                         alert(`Login location:\nLat: ${latitude.toFixed(6)}, Lng: ${longitude.toFixed(6)}\nDistance to office: ${(result.distance_meters || 0).toFixed(0)} m`);
                     }
-                    showDashboard();
+                    // Redirect to employee dashboard
+                    window.location.href = '/employee_dashboard';
                 } else {
                     alert('Login failed: ' + result.error);
                 }

@@ -26,7 +26,8 @@ class Config:
     PORT = int(os.environ.get('PORT', '5000'))
     
     # File Upload Configuration
-    MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', '16 * 1024 * 1024'))  # 16MB
+    MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 16777216))  # 16MB
+  # 16MB
     
     # Email Configuration (for future use)
     MAIL_SERVER = os.environ.get('MAIL_SERVER')

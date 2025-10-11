@@ -410,6 +410,13 @@ def check_out():
         if attendance_record.get('check_out'):
             return jsonify({'error': 'Already checked out today'}), 400
         
+        # Verify face recognition if image provided
+        data = request.get_json()
+        if data and data.get('face_image'):
+            recognized_employee_id = recognize_face(data['face_image'])
+            if recognized_employee_id != employee_id:
+                return jsonify({'error': 'Face recognition failed'}), 400
+        
         # Update attendance record
         check_out_time = datetime.now()
         attendance_collection.update_one(
@@ -522,6 +529,12 @@ def api_admin_logout():
     session.pop('admin_id', None)
     session.pop('admin_name', None)
     return jsonify({'success': True, 'message': 'Admin logged out'})
+
+@app.route('/employee_dashboard')
+def employee_dashboard():
+    if 'employee_id' not in session:
+        return redirect(url_for('employee'))
+    return render_template('employee_dashboard.html')
 
 if __name__ == '__main__':
     # Load face encodings on startup
